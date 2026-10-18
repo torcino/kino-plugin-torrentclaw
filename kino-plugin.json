@@ -1,0 +1,151 @@
+{
+  "id": "torrentclaw",
+  "name": "TorrentClaw",
+  "version": "1.0.0",
+  "apiVersion": 11,
+  "entry": "plugin.js",
+  "icon": "icon.png",
+  "description": "Películas y series desde más de 30 fuentes de torrents, con audio en español e inglés, a través de TorrentClaw. Se reproducen con la app Torcino (github.com/torcino/torcino).",
+  "author": "torcino",
+  "hosts": [
+    "torrentclaw.com",
+    "torrentio.strem.fun"
+  ],
+  "capabilities": [
+    "search",
+    "home",
+    "browse",
+    "episodes",
+    "resolve",
+    "externalResolve"
+  ],
+  "categories": [
+    "movies",
+    "series"
+  ],
+  "externalResolver": {
+    "package": "com.kino.torcino",
+    "apk": {
+      "url": "https://github.com/torcino/torcino/releases/download/v0.1.1/torcino-0.1.1-universal.apk",
+      "sha256": "b9734aa6172bc3ce713e37260eb6500f6c2ac41e82b2940a47be6a2f7c73b1e3",
+      "label": "Torcino"
+    }
+  },
+  "color": "#5B21B6",
+  "theme": {
+    "accent": "#7C3AED",
+    "onAccent": "#FFFFFF",
+    "background": "#09090F",
+    "surface": "#13101F",
+    "highlight": "#A78BFA"
+  },
+  "debug": false,
+  "telemetry": true,
+  "settings": [
+    {
+      "key": "sourcesSection",
+      "label": "Idioma",
+      "labelEn": "Language",
+      "type": "section",
+      "hint": "TorrentClaw marca el audio de cada torrent con banderas (los subtítulos no cuentan). Hay más inglés que español, y poco doblaje latino.",
+      "hintEn": "TorrentClaw flags each torrent's audio with flags (subtitles do not count). There is more English than Spanish, and little Latin American dubbing."
+    },
+    {
+      "key": "language",
+      "label": "Idioma del audio",
+      "labelEn": "Audio language",
+      "type": "select",
+      "default": "esen",
+      "options": [
+        {
+          "value": "esen",
+          "label": "Español e inglés (español primero)",
+          "labelEn": "Spanish and English (Spanish first)"
+        },
+        {
+          "value": "es",
+          "label": "Solo español",
+          "labelEn": "Spanish only"
+        },
+        {
+          "value": "all",
+          "label": "Todos los idiomas",
+          "labelEn": "All languages"
+        }
+      ]
+    },
+    {
+      "key": "torcinoSection",
+      "label": "Con Torcino",
+      "labelEn": "With Torcino",
+      "type": "section",
+      "hint": "Un torrent se reproduce mientras se descarga: conviene uno ligero y con muchas semillas. Todos los torrents de este plugin se abren con Torcino: https://github.com/torcino/torcino/releases/latest",
+      "hintEn": "A torrent plays while it downloads, so a light one with many seeders is best. Every torrent of this plugin opens with Torcino: https://github.com/torcino/torcino/releases/latest"
+    },
+    {
+      "key": "torcinoMaxQuality",
+      "label": "Calidad máxima",
+      "labelEn": "Maximum quality",
+      "type": "select",
+      "default": "1080p",
+      "options": [
+        {
+          "value": "720p",
+          "label": "720p"
+        },
+        {
+          "value": "1080p",
+          "label": "1080p"
+        },
+        {
+          "value": "4k",
+          "label": "4K (pesa mucho)",
+          "labelEn": "4K (heavy)"
+        }
+      ]
+    },
+    {
+      "key": "torcinoMaxSize",
+      "label": "Tamaño máximo",
+      "labelEn": "Maximum size",
+      "type": "select",
+      "default": "8",
+      "options": [
+        {
+          "value": "3",
+          "label": "3 GB"
+        },
+        {
+          "value": "8",
+          "label": "8 GB"
+        },
+        {
+          "value": "15",
+          "label": "15 GB"
+        },
+        {
+          "value": "0",
+          "label": "Sin límite",
+          "labelEn": "No limit"
+        }
+      ]
+    },
+    {
+      "key": "cacheSection",
+      "label": "Caché",
+      "labelEn": "Cache",
+      "type": "section",
+      "hint": "Los IDs de IMDB se guardan para no pedirlos de nuevo en cada reproducción.",
+      "hintEn": "IMDB ids are kept so they are not asked again on every play."
+    },
+    {
+      "key": "clearCache",
+      "label": "Vaciar caché",
+      "labelEn": "Clear cache",
+      "type": "action",
+      "confirm": "¿Vaciar la caché de IDs?",
+      "confirmEn": "Clear the ID cache?"
+    }
+  ],
+  "homepage": "https://github.com/torcino/kino-plugin-torrentclaw"
+}

@@ -1,7 +1,7 @@
 {
   "id": "torrentclaw",
   "name": "TorrentClaw",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "apiVersion": 11,
   "entry": "plugin.js",
   "icon": "icon.png",
@@ -127,6 +127,30 @@
           "value": "0",
           "label": "Sin límite",
           "labelEn": "No limit"
+        }
+      ]
+    },
+    {
+      "key": "torcinoPick",
+      "label": "Qué elegir",
+      "labelEn": "What to pick",
+      "type": "select",
+      "default": "seeds",
+      "options": [
+        {
+          "value": "seeds",
+          "label": "Más semillas",
+          "labelEn": "Most seeders"
+        },
+        {
+          "value": "quality",
+          "label": "Mejor calidad",
+          "labelEn": "Best quality"
+        },
+        {
+          "value": "size",
+          "label": "El más liviano",
+          "labelEn": "Lightest"
         }
       ]
     },

@@ -45,6 +45,7 @@ const STRINGS = {
     topSeries: "Series mejor valoradas",
     kids: "Para los niños",
     docs: "Documentales",
+    anime: "Anime",
     gAction: "Acción",
     gComedy: "Comedia",
     gSciFi: "Ciencia ficción",
@@ -66,6 +67,7 @@ const STRINGS = {
     topSeries: "Top rated series",
     kids: "For kids",
     docs: "Documentaries",
+    anime: "Anime",
     gAction: "Action",
     gComedy: "Comedy",
     gSciFi: "Science fiction",
@@ -243,7 +245,14 @@ function pickForTorcino(streams) {
     return true;
   });
   const fits = all.filter((s) => (s.resolution === 0 || s.resolution <= maxRes) && (maxGb === 0 || s.sizeGb == null || s.sizeGb <= maxGb));
-  const byBest = (a, b) => (Number(b.spanish) - Number(a.spanish)) || (b.seeds - a.seeds) || (b.resolution - a.resolution) || ((a.sizeGb ?? 1e9) - (b.sizeGb ?? 1e9));
+  // What the person asked Torcino to pick: most seeders (default), the best picture, or the lightest file
+  const pick = String(kino.config.get("torcinoPick") || "seeds");
+  const bySize = (a, b) => (a.sizeGb ?? 1e9) - (b.sizeGb ?? 1e9);
+  const byBest = (a, b) => (Number(b.spanish) - Number(a.spanish)) || (pick === "quality"
+    ? (b.resolution - a.resolution) || ((b.score ?? 0) - (a.score ?? 0)) || (b.seeds - a.seeds) || bySize(a, b)
+    : pick === "size"
+      ? bySize(a, b) || (b.seeds - a.seeds) || (b.resolution - a.resolution)
+      : (b.seeds - a.seeds) || (b.resolution - a.resolution) || bySize(a, b));
   if (fits.length) return fits.sort(byBest);
   return all.sort((a, b) => ((a.sizeGb ?? 1e9) - (b.sizeGb ?? 1e9)) || byBest(a, b));
 }
@@ -334,6 +343,7 @@ const HOME_ROWS = [
   { id: "g-drama", title: "gDrama", genre: "peliculas", ref: "genre:movie:18", kind: "movie", path: "/discover/movie", params: { with_genres: 18 } },
   { id: "kids", title: "kids", genre: "infantil", ref: "genre:movie:10751", kind: "movie", path: "/discover/movie", params: { with_genres: 10751 } },
   { id: "docs", title: "docs", genre: "documentales", ref: "genre:movie:99", kind: "movie", path: "/discover/movie", params: { with_genres: 99 } },
+  { id: "anime", title: "anime", genre: "anime", ref: "anime:tv", kind: "tv", path: "/discover/tv", params: { with_genres: 16, with_origin_country: "JP" } },
 ];
 
 // A discover list sorted by popularity is full of titles nobody has voted on: ask for some votes.
@@ -397,6 +407,11 @@ export async function browse(ref, cursor) {
   } else if (parts[0] === "popular" && (parts[1] === "movie" || parts[1] === "tv")) {
     kind = parts[1];
     path = `/${kind}/popular`;
+  } else if (parts[0] === "anime" && parts[1] === "tv") {
+    // Japanese animation: TMDB has no anime flag, but animation from Japan is what the Home row means
+    kind = "tv";
+    path = "/discover/tv";
+    params = { ...DISCOVER, with_genres: 16, with_origin_country: "JP", page };
   } else if (parts[0] === "genre" && (parts[1] === "movie" || parts[1] === "tv") && /^\d+$/.test(parts[2] || "")) {
     kind = parts[1];
     path = `/discover/${kind}`;

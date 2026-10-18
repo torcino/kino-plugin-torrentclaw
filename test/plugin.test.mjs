@@ -24,9 +24,9 @@ beforeEach(() => { calls.length = 0; tmdbCalls.length = 0; config = {}; respond 
 
 const hash = (n) => String(n).padStart(40, "a");
 /** A TorrentClaw stream: `name` "🌐 <quality>", `title` "<score> · 👤 seeds / ✅ … / 🔊 <audio flags> / 💬 <subtitle flags> / 💾 size". */
-const stream = (n, { q = "1080p", seeds = 50, size = "2.0 GB", sources, flag = "🇪🇸", subs = "", filename } = {}) => ({
+const stream = (n, { q = "1080p", seeds = 50, size = "2.0 GB", sources, flag = "🇪🇸", subs = "", filename, score = 70 } = {}) => ({
   name: `🌐 ${q}`,
-  title: `🔵 70/100 · 👤 ${seeds}\n✅ TrueSpec Verified\n🎞️ x265\n` + (flag ? `🔊 aac · 5.1 · ${flag}\n` : "") + (subs ? `💬 ${subs}\n` : "") + `💾 ${size}\n🏷️ GRP`,
+  title: `🔵 ${score}/100 · 👤 ${seeds}\n✅ TrueSpec Verified\n🎞️ x265\n` + (flag ? `🔊 aac · 5.1 · ${flag}\n` : "") + (subs ? `💬 ${subs}\n` : "") + `💾 ${size}\n🏷️ GRP`,
   infoHash: hash(n),
   ...(sources ? { sources } : {}),
   behaviorHints: { filename: filename ?? `Show.S01E01.${q}.mkv`, videoSize: 2e9 },
@@ -170,6 +170,26 @@ test("the limits come from the settings", async () => {
   assert.match((await plugin.resolve("ep:tt1:1:1")).external.ref, new RegExp("btih:" + hash(1)));
 });
 
+test("what Torcino gets follows the setting: most seeders, best picture or lightest", async () => {
+  respond = () => ({ streams: [
+    stream(1, { q: "720p", seeds: 300, size: "1.8 GB" }),
+    stream(2, { q: "1080p", seeds: 40, size: "2.5 GB" }),
+    stream(3, { q: "1080p", seeds: 10, size: "0.9 GB" }),
+  ] });
+  const first = async () => (await plugin.resolve("ep:tt1:1:1")).external.ref.match(/btih:(a+\d)/)[1];
+  assert.equal(await first(), "a".repeat(39) + "1");
+  config = { torcinoPick: "quality" };
+  assert.equal(await first(), "a".repeat(39) + "2");
+  config = { torcinoPick: "size" };
+  assert.equal(await first(), "a".repeat(39) + "3");
+});
+
+test("with 'Mejor calidad' the better scored of two equal pictures wins", async () => {
+  config = { torcinoPick: "quality" };
+  respond = () => ({ streams: [stream(1, { q: "1080p", seeds: 10, score: 40 }), stream(2, { q: "1080p", seeds: 10, score: 90 })] });
+  assert.match((await plugin.resolve("ep:tt1:1:1")).external.ref, new RegExp("btih:" + hash(2)));
+});
+
 test("when nothing fits the limits the smallest torrent is offered, not an error", async () => {
   respond = () => ({ streams: [stream(1, { q: "4k", size: "60 GB" }), stream(2, { q: "4k", size: "20 GB" })] });
   assert.match((await plugin.resolve("ep:tt1:1:1")).external.ref, new RegExp("btih:" + hash(2)));
@@ -281,5 +301,5 @@ const HOME_PATHS = {
   "trending-movies": "/trending/movie/week", "now-playing": "/movie/now_playing", upcoming: "/movie/upcoming", "top-movies": "/movie/top_rated",
   "trending-series": "/trending/tv/week", "on-the-air": "/tv/on_the_air", "top-series": "/tv/top_rated",
   "g-action": "/discover/movie", "g-comedy": "/discover/movie", "g-scifi": "/discover/movie", "g-horror": "/discover/movie",
-  "g-drama": "/discover/movie", kids: "/discover/movie", docs: "/discover/movie",
+  "g-drama": "/discover/movie", kids: "/discover/movie", docs: "/discover/movie", anime: "/discover/tv",
 };

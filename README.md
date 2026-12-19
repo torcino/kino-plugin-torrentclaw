@@ -54,4 +54,6 @@ node --test test/plugin.test.mjs    # offline: a fake TorrentClaw and Torrentio,
 node sdk/validate.mjs .             # the manifest, as Kino checks it
 ```
 
+`sdk/` is the Kino SDK kit at apiVersion 42 (Kino 1.1.0). Developer mode pushes this plugin to a device over adb: `node sdk/dev.mjs push .` (add `--watch` to push on every save). An SDK MCP server for AI assistants is in `sdk/mcp/README.md`.
+
 `sdk/` and `contract.json` are Kino's open test kit (Apache-2.0). Use this plugin with content you have the right to watch.
